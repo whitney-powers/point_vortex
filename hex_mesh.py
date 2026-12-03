@@ -22,7 +22,7 @@ for i in range(nx):
         g=False
         if i==0 or i==(nx-1) or j==0 or j==(ny-1):
             g=True
-        if [i,j]==pert_id
+        if [i,j]==pert_id:
             dx=pert_dx
         else:
             dx=0
