@@ -1,6 +1,13 @@
-
 import numpy as np
 import csv
+import argparse
+
+parser=argparse.ArgumentParser()
+parser.add_argument('-dt', "--timestep", type=float, help="timestep size in simulation units")
+parser.add_argument('-e', "--end-time", type=float, help="end time in simulation units")
+parser.add_argument('-ei', "--end-iter", type=int, help="maximumum number of timesteps to take, defaults to infinite")
+parser.add_arguemtn('-i', "--input", type=str, help="input file")
+parser.parse_args()
 
 def compute_slopes(points, guards):
     # takes positions of active points and fixed guards
