@@ -1,13 +1,39 @@
 import numpy as np
 import csv
 import argparse
+import h5py as h5
+
 
 parser=argparse.ArgumentParser()
 parser.add_argument('-dt', "--timestep", type=float, help="timestep size in simulation units")
-parser.add_argument('-e', "--end-time", type=float, help="end time in simulation units")
-parser.add_argument('-ei', "--end-iter", type=int, help="maximumum number of timesteps to take, defaults to infinite")
-parser.add_arguemtn('-i', "--input", type=str, help="input file")
-parser.parse_args()
+parser.add_argument('-e', "--end_time", type=float, help="end time in simulation units")
+parser.add_argument('-ei', "--end_iter", type=int, help="maximumum number of timesteps to take, defaults to infinite")
+parser.add_argument('-i', "--input", type=str, help="input file")
+parser.add_argument('-c', "--cadence", type=int, help="output cadence in number of iterations")
+args = parser.parse_args()
+
+if args.timestep is not None:
+    dt = args.timestep
+else:
+   dt = 0.001
+if args.end_time is not None:
+    t_end = args.end_time
+else:
+    t_end = 10
+if args.end_iter is not None:
+    max_iter = args.end_iter
+else:
+    max_iter=np.inf
+if args.input is not None:
+    in_file = args.input
+else:
+    raise ValueError("input file must be specified")
+if args.cadence is not None:
+    cadence = args.cadence
+else:
+    cadence = 10
+
+
 
 def compute_slopes(points, guards):
     # takes positions of active points and fixed guards
@@ -39,7 +65,7 @@ guards=[]
 
 points=[]
 guards=[]
-with open('test_grid.csv', 'r') as csvfile:
+with open(in_file, 'r') as csvfile:
     reader = csv.DictReader(csvfile)
     for row in reader:
         if row['guard']=='True':
@@ -57,8 +83,6 @@ for i,p in enumerate(guards):
 
 
 
-dt = 0.0001
-
 t=0
 
 t_array=[]
@@ -68,7 +92,7 @@ data = z
 print(data)
 
 
-t_end = 10
+
 i = 0
 
 t+=dt
@@ -77,15 +101,31 @@ z = take_step(z,zg, dt)
 data = np.vstack((data,z))
 t_array.append(t)
 
-while t<t_end:
+while (t<t_end and i<max_iter):
     i+=1
-    if i%10==0:
-        print(f'step {i}. t={t}')
     t += dt
-    t_array.append(t)
     z = take_step(z,zg, dt)
-    data = np.concatenate((data, [z]), axis=0)
+    if i%cadence==0:
+        print(f'step {i}. t={t}')
+        t_array.append(t)
+    
+        data = np.concatenate((data, [z]), axis=0)
 
 print(np.shape(data))
 
 print(data[-1,:])
+#with h5.File('output.h5', 'w') as f:
+    
+with open('checkpoint.csv', 'w', newline='') as csvfile:
+    writer = csv.writer(csvfile, delimiter=',')
+    writer.writerow(['id', 'x', 'y', 'vorticity', 'guard'])
+    for g in guards:
+        writer.writerow([g['id'], g['x'], g['y'],1,True])
+    for i, p in enumerate(points):
+        writer.writerow([p['id'], np.real(z[i]), np.imag(z[i]), 1, False])
+
+
+
+    
+
+
