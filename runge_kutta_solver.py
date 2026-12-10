@@ -42,9 +42,9 @@ def compute_slopes(points, guards):
     for i in range(len(points)):
         for j in range(len(points)):
             if i != j:
-                dz[i] += np.conj( 1/(2*np.pi*1j) * 1 / (z[i]-z[j]))
+                dz[i] += np.conj( 1/(2*np.pi*1j) * 1 / (points[i]-points[j]))
         for g in guards:
-            dz[i] += np.conj( 1/(2*np.pi*1j) * 1 / (z[i] - g))
+            dz[i] += np.conj( 1/(2*np.pi*1j) * 1 / (points[i] - g))
     return(dz)
 
 
@@ -85,8 +85,7 @@ for i,p in enumerate(guards):
 
 t=0
 
-t_array=[]
-data= np.empty((1,len(points)))
+t_array=[0]
 
 data = z
 print(data)
@@ -114,7 +113,19 @@ while (t<t_end and i<max_iter):
 print(np.shape(data))
 
 print(data[-1,:])
-#with h5.File('output.h5', 'w') as f:
+with h5.File('output.h5', 'w') as f:
+    f.create_dataset("t", data=t_array)
+    f.create_dataset("dt", data=dt)
+    pts = f.create_group('points')
+    grds = f.create_group('guards')
+    
+    
+    for i in range(len(points)):
+        pts.create_dataset(f'pt{points[i]['id']}', data = data[:,i])
+    for i, g in enumerate(guards):
+        grds.create_dataset(f'grd{g['id']}', data = zg[i])
+
+    f.create_dataset('datablock', data=data)
     
 with open('checkpoint.csv', 'w', newline='') as csvfile:
     writer = csv.writer(csvfile, delimiter=',')
