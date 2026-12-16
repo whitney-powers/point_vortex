@@ -35,25 +35,25 @@ else:
 
 
 
-def compute_slopes(points, guards):
+def compute_slopes(points, guards, w, wg):
     # takes positions of active points and fixed guards
     # returns array of all slopes
     dz = np.zeros(len(points), dtype=np.complex128)
     for i in range(len(points)):
         for j in range(len(points)):
             if i != j:
-                dz[i] += np.conj( 1/(2*np.pi*1j) * 1 / (points[i]-points[j]))
-        for g in guards:
-            dz[i] += np.conj( 1/(2*np.pi*1j) * 1 / (points[i] - g))
+                dz[i] += np.conj( 1/(2*np.pi*1j) * w[j] / (points[i]-points[j]))
+        for j, g in enumerate(guards):
+            dz[i] += np.conj( 1/(2*np.pi*1j) * wg[j] / (points[i] - g))
     return(dz)
 
 
-def take_step(z, zg, h):
-    n = len(points)
-    k1 = h*compute_slopes(z,zg)
-    k2 = h*compute_slopes(z + (k1/2), zg)
-    k3 = h*compute_slopes(z + (k2/2), zg)
-    k4 = h*compute_slopes(z + k3, zg)
+def take_step(z, zg, h, w, wg):
+    
+    k1 = h*compute_slopes(z,zg, w,wg)
+    k2 = h*compute_slopes(z + (k1/2), zg, w,wg)
+    k3 = h*compute_slopes(z + (k2/2), zg, w,wg)
+    k4 = h*compute_slopes(z + k3, zg, w,wg)
     
     z_next = z + (k1+2*k2+2*k3+k4)/6
     return(z_next)
@@ -74,13 +74,17 @@ with open(in_file, 'r') as csvfile:
             points.append(row)
             
 z = np.empty(len(points),dtype=np.complex128)
+w = np.empty(len(points),dtype=np.float64)
 for i,p in enumerate(points):
     z[i] = float(p['x']) +(1j)*float(p['y'])
+    w[i] = float(p['vorticity'])
+    print(p['id'], w[i], 'point')
 zg = np.empty(len(guards),dtype=np.complex128)
+wg = np.empty(len(guards),dtype=np.float64)
 for i,p in enumerate(guards):
     zg[i] = float(p['x']) +(1j)*float(p['y'])
-
-
+    wg[i] = float(p['vorticity'])
+    print(p['id'], w[i], 'guard')
 
 
 t=0
@@ -96,14 +100,14 @@ i = 0
 
 t+=dt
 i+=1
-z = take_step(z,zg, dt)
+z = take_step(z,zg, dt, w,wg)
 data = np.vstack((data,z))
 t_array.append(t)
 
 while (t<t_end and i<max_iter):
     i+=1
     t += dt
-    z = take_step(z,zg, dt)
+    z = take_step(z,zg, dt, w,wg)
     if i%cadence==0:
         print(f'step {i}. t={t}')
         t_array.append(t)
