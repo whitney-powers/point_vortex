@@ -1,3 +1,4 @@
+
 import numpy as np
 import matplotlib.pyplot as plt
 import h5py as h5
@@ -23,5 +24,8 @@ for i, ti in enumerate(t):
     for z in guards:
         plt.plot(np.real(z), np.imag(z), 'or')
     plt.title(f't={ti}')
+    # plt.xlim(-0.5, 1.5)
+    # plt.ylim(-0.5, 1.5)
+    #plt.aspect(1)
     plt.savefig(f'frames/frame_{i:05}.png')
     plt.close()
