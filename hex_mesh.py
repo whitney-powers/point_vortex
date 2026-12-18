@@ -7,26 +7,32 @@
 import numpy as np
 import csv
 
-nx = 9
-ny = 9
+nx = 5
+ny = 5
 
-pert_id = [4,4]
+pert_id = [3,3]
 pert_dx = 0.1
 
 
 point_cords=[]
 
     
+suppress = [[0,0],[4,0], [4,1], [4,3], [0,4],[4,4]]
+
 for i in range(nx):
     for j in range(ny):
         g=False
-        if i==0 or i==(nx-1) or j==0 or j==(ny-1):
-            g=False
+        #if i==0 or i==(nx-1) or j==0 or j==(ny-1):
+        #    g=False
         if [i,j]==pert_id:
             dx=pert_dx
+        
+        if [i,j] in suppress:
+            print(i,j, 'suppressed')
         else:
+            print(i,j, 'allowed')
             dx=0
-        if (j%(ny-1)==0 and i==0)==False:
+        
             point_cords.append({'x':i+(j%2)*0.5+dx, 'y':np.sqrt(3)/2*j, 'guard': g, 'omega':1})
 
             point_cords.append({'x':i+(j%2)*0.5 + 0.5, 'y':np.sqrt(3)/2*j + np.sqrt(3)/6, 'guard': g, 'omega':-0.5})
